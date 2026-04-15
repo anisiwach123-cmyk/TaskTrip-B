@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskTrip AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+
+      --space-1: 0.25rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-5: 1.25rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-10: 2.5rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+      --space-20: 5rem;
+
+      --color-bg: #f7f6f2;
+      --color-surface: #fcfbf8;
+      --color-surface-2: #f2efe9;
+      --color-surface-offset: #ece8e1;
+      --color-border: #d8d3cb;
+      --color-divider: #e2ddd5;
+      --color-text: #26231d;
+      --color-text-muted: #6f6a62;
+      --color-text-faint: #a8a39a;
+      --color-text-inverse: #f8f7f4;
+      --color-primary: #0d6b73;
+      --color-primary-hover: #0a575e;
+      --color-primary-highlight: #d5e6e4;
+      --color-success: #437a22;
+      --color-warning: #b66b1e;
+      --radius-sm: 0.5rem;
+      --radius-md: 0.8rem;
+      --radius-lg: 1.25rem;
+      --radius-xl: 1.75rem;
+      --radius-full: 9999px;
+      --shadow-sm: 0 1px 2px rgba(25, 22, 18, 0.06);
+      --shadow-md: 0 10px 30px rgba(25, 22, 18, 0.08);
+      --shadow-lg: 0 22px 60px rgba(20, 20, 18, 0.14);
+      --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --font-display: 'Instrument Serif', Georgia, serif;
+      --font-body: 'Manrope', system-ui, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --color-bg: #161513;
+      --color-surface: #1c1a18;
+      --color-surface-2: #24211f;
+      --color-surface-offset: #2a2724;
+      --color-border: #3a3631;
+      --color-divider: #2f2b27;
+      --color-text: #ece7df;
+      --color-text-muted: #b5aea3;
+      --color-text-faint: #7c766e;
+      --color-text-inverse: #171513;
+      --color-primary: #63aab1;
+      --color-primary-hover: #8abdc2;
+      --color-primary-highlight: #243336;
+      --color-success: #7db45c;
+      --color-warning: #e0a054;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.24);
+      --shadow-md: 0 10px 30px rgba(0,0,0,0.28);
+      --shadow-lg: 0 22px 60px rgba(0,0,0,0.38);
+    }
+
+    * , *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+    }
+    body {
+      min-height: 100vh;
+      font-family: var(--font-body);
+      font-size: var(--text-base);
+      line-height: 1.6;
+      background:
+        radial-gradient(circle at top left, rgba(13,107,115,0.10), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(182,107,30,0.08), transparent 26%),
+        var(--color-bg);
+      color: var(--color-text);
+      overflow-x: hidden;
+    }
+    img, svg { display:block; max-width:100%; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; }
+    :focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 3px;
+    }
+    .skip-link {
+      position: absolute;
+      left: var(--space-4);
+      top: -50px;
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-full);
+      z-index: 20;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: var(--space-4); }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: var(--space-6);
+    }
+
+    .screen {
+      width: min(1160px, 100%);
+      display: none;
+      opacity: 0;
+      animation: fadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; filter: blur(10px); }
+      to { opacity: 1; filter: blur(0); }
+    }
+
+    .login-card {
+      position: relative;
+      overflow: hidden;
+      background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+      border: 1px solid rgba(120, 111, 98, 0.18);
+      box-shadow: var(--shadow-lg);
+      border-radius: calc(var(--radius-xl) + 0.5rem);
+      min-height: 78vh;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+    .login-panel,
+    .login-visual {
+      padding: clamp(var(--space-6), 5vw, var(--space-16));
+    }
+    .login-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-8);
+    }
+    .brand-row,
+    .app-topbar {
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: var(--space-4);
+    }
+    .logo-wrap {
+      display:flex;
+      align-items:center;
+      gap: var(--space-3);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: var(--text-sm);
+    }
+    .logo-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--color-primary-highlight), var(--color-surface-2));
+      display:grid;
+      place-items:center;
+      color: var(--color-primary);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.55);
+    }
+    .theme-toggle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--color-surface-2);
+      border: 1px solid rgba(120,111,98,0.16);
+      display:grid;
+      place-items:center;
+      box-shadow: var(--shadow-sm);
+    }
+    .theme-toggle:hover { background: var(--color-surface-offset); }
+
+    .hero-copy h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 5vw, 5.6rem);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      max-width: 10ch;
+      margin-bottom: var(--space-5);
+    }
+    .hero-copy p {
+      color: var(--color-text-muted);
+      max-width: 58ch;
+      margin-bottom: var(--space-6);
+    }
+    .eyebrow {
+      display:inline-flex;
+      align-items:center;
+      gap: var(--space-2);
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--radius-full);
+      background: var(--color-primary-highlight);
+      color: var(--color-primary);
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: var(--space-4);
+    }
+    .hero-actions {
+      display:flex;
+      flex-wrap:wrap;
+      gap: var(--space-3);
+      align-items:center;
+    }
+    .btn {
+      min-height: 48px;
+      padding: 0.9rem 1.3rem;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+      transition: transform var(--transition-interactive), background var(--transition-interactive), color var(--transition-interactive), box-shadow var(--transition-interactive);
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      box-shadow: var(--shadow-md);
+    }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-secondary {
+      background: transparent;
+      color: var(--color-text);
+      border: 1px solid rgba(120,111,98,0.18);
+    }
+
+    .login-visual {
+      border-left: 1px solid rgba(120,111,98,0.12);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(99,170,177,0.22), transparent 24%),
+        radial-gradient(circle at 80% 10%, rgba(255,255,255,0.48), transparent 20%),
+        linear-gradient(180deg, color-mix(in srgb, var(--color-surface-2) 88%, transparent), color-mix(in srgb, var(--color-surface-offset) 92%, transparent));
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap: var(--space-5);
+      position: relative;
+    }
+    .mini-stat-grid {
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+    .glass-card {
+      border-radius: var(--radius-lg);
+      background: rgba(252,251,248,0.68);
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(14px);
+      padding: var(--space-5);
+    }
+    [data-theme="dark"] .glass-card {
+      background: rgba(36,33,31,0.72);
+      border-color: rgba(255,255,255,0.06);
+    }
+    .stat-label {
+      color: var(--color-text-muted);
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-2);
+    }
+    .stat-value {
+      font-size: var(--text-xl);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: var(--space-2);
+    }
+    .route-pill {
+      display:inline-flex;
+      align-items:center;
+      gap: var(--space-2);
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      margin: 0.2rem 0.25rem 0 0;
+      font-size: var(--text-xs);
+      font-weight: 700;
+    }
+    .floating-map {
+      padding: var(--space-5);
+      border-radius: calc(var(--radius-lg) + 0.25rem);
+      background: linear-gradient(180deg, rgba(255,255,255,0.64), rgba(255,255,255,0.34));
+      border: 1px solid rgba(255,255,255,0.5);
+      box-shadow: var(--shadow-lg);
+    }
+    [data-theme="dark"] .floating-map {
+      background: linear-gradient(180deg, rgba(42,39,36,0.88), rgba(29,27,25,0.78));
+      border-color: rgba(255,255,255,0.05);
+    }
+
+    .planner-shell {
+      background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+      border: 1px solid rgba(120,111,98,0.14);
+      border-radius: calc(var(--radius-xl) + 0.5rem);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .app-topbar {
+      padding: var(--space-5) var(--space-6);
+      border-bottom: 1px solid var(--color-divider);
+      background: rgba(255,255,255,0.38);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+    [data-theme="dark"] .app-topbar { background: rgba(28,26,24,0.72); }
+    .planner-grid {
+      display:grid;
+      grid-template-columns: 380px 1fr;
+      min-height: 78vh;
+    }
+    .sidebar {
+      padding: var(--space-6);
+      border-right: 1px solid var(--color-divider);
+      background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+    }
+    .main-panel {
+      padding: var(--space-6);
+      display:grid;
+      gap: var(--space-6);
+      align-content:start;
+      background:
+        radial-gradient(circle at top right, rgba(13,107,115,0.10), transparent 24%),
+        transparent;
+    }
+    .panel-card {
+      background: var(--color-surface);
+      border: 1px solid rgba(120,111,98,0.14);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: var(--space-5);
+    }
+    .section-title {
+      font-size: var(--text-lg);
+      font-weight: 800;
+      margin-bottom: var(--space-2);
+    }
+    .section-subtitle {
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+      margin-bottom: var(--space-5);
+    }
+    .field {
+      display:grid;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+    label {
+      font-size: var(--text-sm);
+      font-weight: 700;
+    }
+    select {
+      width: 100%;
+      min-height: 50px;
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(120,111,98,0.18);
+      background: var(--color-surface-2);
+      padding: 0 var(--space-4);
+      appearance: none;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+    .activity-grid {
+      display:grid;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+    .activity-option {
+      display:flex;
+      align-items:center;
+      gap: var(--space-4);
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(120,111,98,0.16);
+      background: var(--color-surface-2);
+    }
+    .activity-order {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--color-primary-highlight);
+      color: var(--color-primary);
+      display:grid;
+      place-items:center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .activity-copy small {
+      color: var(--color-text-muted);
+      display:block;
+      font-size: var(--text-xs);
+      margin-top: 0.1rem;
+    }
+
+    .summary-row {
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+    .summary-box {
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-2);
+      border: 1px solid rgba(120,111,98,0.12);
+    }
+    .summary-box span {
+      display:block;
+      color: var(--color-text-muted);
+      font-size: var(--text-xs);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: var(--space-2);
+    }
+    .summary-box strong {
+      font-size: var(--text-lg);
+      line-height: 1.1;
+    }
+
+    .map-card {
+      overflow: hidden;
+      padding: 0;
+    }
+    .map-toolbar {
+      padding: var(--space-4) var(--space-5);
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      border-bottom: 1px solid var(--color-divider);
+      background: color-mix(in srgb, var(--color-surface-2) 86%, transparent);
+    }
+    .map-wrap {
+      position: relative;
+      padding: var(--space-5);
+      background:
+        linear-gradient(180deg, rgba(130,199,210,0.15), transparent 28%),
+        linear-gradient(135deg, #edf1ea, #f8f5ef 60%, #eef4f1);
+      min-height: 410px;
+    }
+    [data-theme="dark"] .map-wrap {
+      background:
+        linear-gradient(180deg, rgba(99,170,177,0.08), transparent 28%),
+        linear-gradient(135deg, #1d211e, #22201d 60%, #1e2422);
+    }
+    .map-gridlines::before,
+    .map-gridlines::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+    }
+    .map-gridlines::before {
+      background-image: linear-gradient(to right, rgba(110,120,130,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(110,120,130,0.09) 1px, transparent 1px);
+      background-size: 54px 54px;
+    }
+    .map-gridlines::after {
+      background: radial-gradient(circle at 15% 18%, rgba(13,107,115,0.12), transparent 18%), radial-gradient(circle at 83% 22%, rgba(182,107,30,0.10), transparent 18%);
+    }
+    .road {
+      position: absolute;
+      border-radius: var(--radius-full);
+      transform-origin: left center;
+      height: 16px;
+      background: linear-gradient(90deg, #3f454c, #636b73);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.14), 0 5px 14px rgba(50,50,50,0.18);
+    }
+    .road::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 50%;
+      height: 2px;
+      transform: translateY(-50%);
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,0.7) 0 16px, transparent 16px 28px);
+    }
+    .road.route-highlight {
+      height: 20px;
+      background: linear-gradient(90deg, #0d6b73, #3d98a0);
+      box-shadow: 0 12px 22px rgba(13,107,115,0.22);
+      z-index: 2;
+    }
+
+    .pin {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 4px solid white;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+      z-index: 4;
+    }
+    .pin::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 52px;
+      height: 52px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.12;
+      animation: pulse 2.8s ease-out infinite;
+    }
+    @keyframes pulse {
+      0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0.18; }
+      70% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.02; }
+      100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; }
+    }
+    .pin.start { background: #0d6b73; color:#0d6b73; }
+    .pin.stop1 { background: #b66b1e; color:#b66b1e; }
+    .pin.stop2 { background: #7a39bb; color:#7a39bb; }
+    .pin.end { background: #437a22; color:#437a22; }
+
+    .location-label {
+      position: absolute;
+      z-index: 5;
+      padding: 0.55rem 0.8rem;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.6);
+      box-shadow: var(--shadow-sm);
+      font-size: var(--text-xs);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    [data-theme="dark"] .location-label {
+      background: rgba(28,26,24,0.88);
+      border-color: rgba(255,255,255,0.06);
+    }
+
+    .timeline {
+      display:grid;
+      gap: var(--space-3);
+    }
+    .timeline-item {
+      display:grid;
+      grid-template-columns: auto 1fr auto;
+      gap: var(--space-3);
+      align-items:start;
+      padding: var(--space-4);
+      border-radius: var(--radius-md);
+      background: var(--color-surface-2);
+      border: 1px solid rgba(120,111,98,0.12);
+    }
+    .timeline-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      margin-top: 0.35rem;
+      background: var(--color-primary);
+      box-shadow: 0 0 0 6px rgba(13,107,115,0.10);
+    }
+    .timeline-item:nth-child(2) .timeline-dot { background: var(--color-warning); box-shadow: 0 0 0 6px rgba(182,107,30,0.12); }
+    .timeline-item:nth-child(3) .timeline-dot { background: #7a39bb; box-shadow: 0 0 0 6px rgba(122,57,187,0.12); }
+    .timeline-item:nth-child(4) .timeline-dot { background: var(--color-success); box-shadow: 0 0 0 6px rgba(67,122,34,0.12); }
+    .timeline-time {
+      font-size: var(--text-sm);
+      font-weight: 800;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+    }
+    .timeline-item p {
+      color: var(--color-text-muted);
+      font-size: var(--text-sm);
+      margin-top: 0.1rem;
+    }
+
+    .insight-banner {
+      display:flex;
+      justify-content: space-between;
+      gap: var(--space-4);
+      align-items:center;
+      flex-wrap: wrap;
+      padding: var(--space-4) var(--space-5);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--color-primary-highlight), color-mix(in srgb, var(--color-surface) 80%, white));
+      border: 1px solid rgba(13,107,115,0.12);
+    }
+    [data-theme="dark"] .insight-banner {
+      background: linear-gradient(135deg, rgba(99,170,177,0.16), rgba(28,26,24,0.92));
+      border-color: rgba(99,170,177,0.15);
+    }
+    .chip {
+      display:inline-flex;
+      align-items:center;
+      gap: var(--space-2);
+      border-radius: var(--radius-full);
+      padding: 0.45rem 0.8rem;
+      font-size: var(--text-xs);
+      font-weight: 800;
+      background: rgba(255,255,255,0.64);
+    }
+
+    @media (max-width: 980px) {
+      .login-card,
+      .planner-grid {
+        grid-template-columns: 1fr;
+      }
+      .login-visual {
+        border-left: 0;
+        border-top: 1px solid rgba(120,111,98,0.12);
+      }
+      .sidebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--color-divider);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell { padding: var(--space-3); }
+      .login-card,
+      .planner-shell { border-radius: var(--radius-xl); }
+      .app-topbar,
+      .sidebar,
+      .main-panel,
+      .login-panel,
+      .login-visual { padding: var(--space-4); }
+      .hero-copy h1 { font-size: clamp(2.4rem, 13vw, 4rem); }
+      .summary-row { grid-template-columns: 1fr; }
+      .timeline-item { grid-template-columns: auto 1fr; }
+      .timeline-time { grid-column: 2; }
+      .map-wrap { min-height: 320px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <div class="app-shell">
+    <section class="screen active" id="login-screen" aria-label="Login page">
+      <div class="login-card">
+        <div class="login-panel">
+          <div class="brand-row">
+            <div class="logo-wrap" aria-label="TaskTrip AI logo">
+              <div class="logo-mark">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M4 17.5L9.5 6.5L12.2 11.1L16.5 3.8L20 10.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M4 17.5H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="16.5" cy="3.8" r="1.5" fill="currentColor"/>
+                </svg>
+              </div>
+              <span>TASKTRIP AI</span>
+            </div>
+            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"></button>
+          </div>
+
+          <div class="hero-copy" style="display:flex; flex-direction:column; justify-content:center; align-items:flex-start; min-height:100%;">
+            <div class="eyebrow">TaskTrip AI</div>
+            <h1>TaskTrip AI</h1>
+            <p>A smart short-gap travel planner for quick student decision making.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="loginBtn">Login</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="login-visual" style="align-items:center; justify-content:center;">
+          <div class="floating-map" aria-hidden="true" style="width:min(100%, 480px);">
+            <svg viewBox="0 0 520 310" role="img">
+              <rect x="0" y="0" width="520" height="310" rx="28" fill="url(#bg)"/>
+              <defs>
+                <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#ebf4f2"/>
+                  <stop offset="100%" stop-color="#f6f1e9"/>
+                </linearGradient>
+              </defs>
+              <path d="M62 232C121 205 142 173 179 156C226 134 251 145 295 116C341 85 372 67 450 52" stroke="#434950" stroke-width="22" stroke-linecap="round"/>
+              <path d="M62 232C121 205 142 173 179 156C226 134 251 145 295 116C341 85 372 67 450 52" stroke="#4ca3ac" stroke-width="14" stroke-linecap="round" stroke-dasharray="1 0"/>
+              <circle cx="62" cy="232" r="11" fill="#0d6b73" stroke="white" stroke-width="5"/>
+              <circle cx="450" cy="52" r="11" fill="#437a22" stroke="white" stroke-width="5"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="planner-screen" aria-label="Planner page">
+      <div class="planner-shell">
+        <header class="app-topbar">
+          <div class="logo-wrap" aria-label="TaskTrip AI logo">
+            <div class="logo-mark">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 17.5L9.5 6.5L12.2 11.1L16.5 3.8L20 10.3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 17.5H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="16.5" cy="3.8" r="1.5" fill="currentColor"/>
+              </svg>
+            </div>
+            <span>TASKTRIP AI</span>
+          </div>
+          <div style="display:flex; gap:0.75rem; align-items:center; flex-wrap:wrap;">
+            <div class="chip">Student use-case demo</div>
+            <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"></button>
+          </div>
+        </header>
+
+        <div class="planner-grid">
+          <aside class="sidebar">
+            <h1 class="section-title">Plan your short-gap trip</h1>
+            <p class="section-subtitle">Select the route and activity order. The app will instantly suggest the fastest realistic sequence.</p>
+
+            <div class="panel-card">
+              <div class="field">
+                <label for="fromLocation">Starting location</label>
+                <select id="fromLocation">
+                  <option value="" selected disabled>Select starting location</option>
+                  <option value="NOIDA">NOIDA</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="toLocation">Destination</label>
+                <select id="toLocation">
+                  <option value="" selected disabled>Select destination</option>
+                  <option value="DELHI">DELHI</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="firstActivity">Activity first</label>
+                <select id="firstActivity">
+                  <option value="" selected disabled>Select first activity</option>
+                  <option value="movie">Movie</option>
+                  <option value="gameZone">Game Zone</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="secondActivity">Activity second</label>
+                <select id="secondActivity">
+                  <option value="" selected disabled>Select second activity</option>
+                  <option value="gameZone">Game Zone</option>
+                  <option value="movie">Movie</option>
+                </select>
+              </div>
+
+              <button class="btn btn-primary" id="generatePlanBtn" style="width:100%;">Generate best route</button>
+            </div>
+
+            <div class="panel-card" style="margin-top: var(--space-5);">
+              <h2 class="section-title" style="font-size: var(--text-base);">Selected order</h2>
+              <div class="activity-grid" id="activityOrderView"></div>
+            </div>
+          </aside>
+
+          <main class="main-panel" id="main-content">
+            <section class="insight-banner">
+              <div>
+                <div class="eyebrow" style="margin-bottom: 0.75rem;">AI recommendation</div>
+                <strong id="headlineText" style="font-size: var(--text-lg); display:block; margin-bottom:0.25rem;">Go to Movie first, then Game Zone, then continue to Delhi.</strong>
+                <p id="headlineSubtext" style="color: var(--color-text-muted); max-width: 66ch;">This order reduces zig-zag travel and keeps a stronger buffer before reaching the final destination.</p>
+              </div>
+              <div class="chip" id="routeBadge">Time saver: 20 min</div>
+            </section>
+
+            <section class="summary-row" aria-label="Trip summary">
+              <div class="summary-box">
+                <span>Total travel time</span>
+                <strong id="travelTime">1 hr 55 min</strong>
+              </div>
+              <div class="summary-box">
+                <span>Activity duration</span>
+                <strong id="activityTime">2 hr 45 min</strong>
+              </div>
+              <div class="summary-box">
+                <span>Arrival buffer</span>
+                <strong id="bufferTime">35 min safe margin</strong>
+              </div>
+            </section>
+
+            <section class="panel-card map-card">
+              <div class="map-toolbar">
+                <div>
+                  <h2 class="section-title" style="margin-bottom:0;">Suggested route map</h2>
+                  <p class="section-subtitle" style="margin:0;">A simple realistic-style route visual for your project demonstration.</p>
+                </div>
+                <div class="chip" id="transportMode">Metro + cab mix</div>
+              </div>
+
+              <div class="map-wrap map-gridlines" id="mapStage">
+                <div class="road" style="left: 60px; top: 285px; width: 165px; transform: rotate(-24deg);"></div>
+                <div class="road route-highlight" id="roadOne" style="left: 78px; top: 248px; width: 150px; transform: rotate(-27deg);"></div>
+                <div class="road route-highlight" id="roadTwo" style="left: 210px; top: 190px; width: 118px; transform: rotate(-16deg);"></div>
+                <div class="road route-highlight" id="roadThree" style="left: 312px; top: 150px; width: 180px; transform: rotate(-21deg);"></div>
+                <div class="road" style="left: 36px; top: 92px; width: 140px; transform: rotate(15deg);"></div>
+                <div class="road" style="left: 154px; top: 95px; width: 148px; transform: rotate(-8deg);"></div>
+                <div class="road" style="left: 320px; top: 265px; width: 140px; transform: rotate(8deg);"></div>
+
+                <div class="pin start" id="pinStart" style="left: 76px; top: 252px;"></div>
+                <div class="pin stop1" id="pinFirst" style="left: 205px; top: 174px;"></div>
+                <div class="pin stop2" id="pinSecond" style="left: 318px; top: 138px;"></div>
+                <div class="pin end" id="pinEnd" style="left: 482px; top: 82px;"></div>
+
+                <div class="location-label" style="left: 48px; top: 292px;">NOIDA</div>
+                <div class="location-label" id="labelFirst" style="left: 180px; top: 132px;">Movie stop</div>
+                <div class="location-label" id="labelSecond" style="left: 302px; top: 98px;">Game Zone stop</div>
+                <div class="location-label" style="left: 458px; top: 44px;">DELHI</div>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <h2 class="section-title">Trip timeline</h2>
+              <p class="section-subtitle">This breakdown is useful to explain the project logic to your invigilator.</p>
+              <div class="timeline" id="timelineView"></div>
+            </section>
+          </main>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const appState = {
+      theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    };
+
+    const activityData = {
+      movie: {
+        title: 'Movie',
+        place: 'DLF Mall screening stop',
+        duration: '2 hr 00 min',
+        travelFromNoida: '30 min',
+        travelToDelhi: '40 min',
+        mapPos: { left: 205, top: 174, labelLeft: 180, labelTop: 132, color: 'stop1' }
+      },
+      gameZone: {
+        title: 'Game Zone',
+        place: 'Arcade activity zone',
+        duration: '45 min',
+        travelFromNoida: '22 min',
+        travelToDelhi: '35 min',
+        mapPos: { left: 318, top: 138, labelLeft: 302, labelTop: 98, color: 'stop2' }
+      }
+    };
+
+    const planData = {
+      'movie-gameZone': {
+        headline: 'Go to Movie first, then Game Zone, then continue to Delhi.',
+        subheadline: 'The movie stop sits closer to your natural departure path from NOIDA, so this order keeps movement smooth and avoids backtracking.',
+        travelTime: '1 hr 55 min',
+        activityTime: '2 hr 45 min',
+        bufferTime: '35 min safe margin',
+        routeBadge: 'Time saver: 20 min',
+        transport: 'Metro + cab mix',
+        timeline: [
+          ['09:00 AM', 'Leave NOIDA and take the fastest metro corridor toward the movie stop.'],
+          ['09:30 AM', 'Reach the movie location and enjoy the planned screening break.'],
+          ['11:30 AM', 'Move to the nearby game zone for a shorter fun stop before the final trip.'],
+          ['12:35 PM', 'Leave for DELHI and arrive with a comfortable buffer before the main task.']
+        ]
+      },
+      'gameZone-movie': {
+        headline: 'Go to Game Zone first, then Movie, then continue to Delhi.',
+        subheadline: 'This route works when the student wants a quick lighter activity first and a longer stop later before entering DELHI.',
+        travelTime: '2 hr 10 min',
+        activityTime: '2 hr 45 min',
+        bufferTime: '20 min safe margin',
+        routeBadge: 'Flexible route',
+        transport: 'Metro first, short cab hop',
+        timeline: [
+          ['09:00 AM', 'Leave NOIDA and first stop at the game zone for a short activity session.'],
+          ['09:22 AM', 'Reach the game zone and spend some quick leisure time there.'],
+          ['10:15 AM', 'Travel to the movie stop for the longer activity block.'],
+          ['12:45 PM', 'Proceed toward DELHI and arrive with a smaller but workable safety margin.']
+        ]
+      }
+    };
+
+    const html = document.documentElement;
+    html.setAttribute('data-theme', appState.theme);
+
+    function updateThemeButtons() {
+      document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+        btn.setAttribute('aria-label', appState.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+        btn.innerHTML = appState.theme === 'dark'
+          ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>'
+          : '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3A7 7 0 0 0 21 12.79z"></path></svg>';
+      });
+    }
+
+    function toggleTheme() {
+      appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', appState.theme);
+      updateThemeButtons();
+    }
+
+    document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+      btn.addEventListener('click', toggleTheme);
+    });
+    updateThemeButtons();
+
+    const loginScreen = document.getElementById('login-screen');
+    const plannerScreen = document.getElementById('planner-screen');
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      loginScreen.classList.remove('active');
+      plannerScreen.classList.add('active');
+      document.getElementById('main-content').focus?.();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    const firstActivity = document.getElementById('firstActivity');
+    const secondActivity = document.getElementById('secondActivity');
+    const activityOrderView = document.getElementById('activityOrderView');
+    const timelineView = document.getElementById('timelineView');
+
+    function enforceUniqueActivities(changedSelect) {
+      if (!firstActivity.value || !secondActivity.value) return;
+      if (firstActivity.value === secondActivity.value) {
+        if (changedSelect === firstActivity) {
+          secondActivity.value = firstActivity.value === 'movie' ? 'gameZone' : 'movie';
+        } else {
+          firstActivity.value = secondActivity.value === 'movie' ? 'gameZone' : 'movie';
+        }
+      }
+    }
+
+    function renderOrderCards() {
+      const activities = [firstActivity.value, secondActivity.value].filter(Boolean);
+      if (!activities.length) {
+        activityOrderView.innerHTML = `
+          <div class="activity-option">
+            <div class="activity-copy">
+              <strong>No activities selected yet</strong>
+              <small>Select both activities to see the order here.</small>
+            </div>
+          </div>
+        `;
+        return;
+      }
+      activityOrderView.innerHTML = activities.map((key, index) => {
+        const item = activityData[key];
+        return `
+          <div class="activity-option">
+            <div class="activity-order">${index + 1}</div>
+            <div class="activity-copy">
+              <strong>${item.title}</strong>
+              <small>${item.place}</small>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTimeline(entries) {
+      timelineView.innerHTML = entries.map(([time, text]) => `
+        <article class="timeline-item">
+          <div class="timeline-dot" aria-hidden="true"></div>
+          <div>
+            <strong>${text}</strong>
+            <p>TaskTrip AI uses a simple time-first routing idea here.</p>
+          </div>
+          <div class="timeline-time">${time}</div>
+        </article>
+      `).join('');
+    }
+
+    function updateMapOrder(firstKey, secondKey) {
+      const first = activityData[firstKey].mapPos;
+      const second = activityData[secondKey].mapPos;
+      const firstPin = document.getElementById('pinFirst');
+      const secondPin = document.getElementById('pinSecond');
+      const firstLabel = document.getElementById('labelFirst');
+      const secondLabel = document.getElementById('labelSecond');
+
+      firstPin.style.left = first.left + 'px';
+      firstPin.style.top = first.top + 'px';
+      secondPin.style.left = second.left + 'px';
+      secondPin.style.top = second.top + 'px';
+      firstPin.className = 'pin ' + first.color;
+      secondPin.className = 'pin ' + second.color;
+
+      firstLabel.textContent = activityData[firstKey].title + ' stop';
+      secondLabel.textContent = activityData[secondKey].title + ' stop';
+      firstLabel.style.left = first.labelLeft + 'px';
+      firstLabel.style.top = first.labelTop + 'px';
+      secondLabel.style.left = second.labelLeft + 'px';
+      secondLabel.style.top = second.labelTop + 'px';
+
+      const roadTwo = document.getElementById('roadTwo');
+      const roadThree = document.getElementById('roadThree');
+      if (firstKey === 'movie') {
+        roadTwo.style.left = '210px';
+        roadTwo.style.top = '190px';
+        roadTwo.style.width = '118px';
+        roadTwo.style.transform = 'rotate(-16deg)';
+        roadThree.style.left = '312px';
+        roadThree.style.top = '150px';
+        roadThree.style.width = '180px';
+        roadThree.style.transform = 'rotate(-21deg)';
+      } else {
+        roadTwo.style.left = '188px';
+        roadTwo.style.top = '165px';
+        roadTwo.style.width = '152px';
+        roadTwo.style.transform = 'rotate(-7deg)';
+        roadThree.style.left = '268px';
+        roadThree.style.top = '122px';
+        roadThree.style.width = '220px';
+        roadThree.style.transform = 'rotate(-11deg)';
+      }
+    }
+
+    function generatePlan() {
+      const fromLocation = document.getElementById('fromLocation').value;
+      const toLocation = document.getElementById('toLocation').value;
+      if (!fromLocation || !toLocation || !firstActivity.value || !secondActivity.value) {
+        alert('Please select starting location, destination, and both activities first.');
+        return;
+      }
+      renderOrderCards();
+      const key = `${firstActivity.value}-${secondActivity.value}`;
+      const plan = planData[key];
+      document.getElementById('headlineText').textContent = plan.headline;
+      document.getElementById('headlineSubtext').textContent = plan.subheadline;
+      document.getElementById('travelTime').textContent = plan.travelTime;
+      document.getElementById('activityTime').textContent = plan.activityTime;
+      document.getElementById('bufferTime').textContent = plan.bufferTime;
+      document.getElementById('routeBadge').textContent = plan.routeBadge;
+      document.getElementById('transportMode').textContent = plan.transport;
+      renderTimeline(plan.timeline);
+      updateMapOrder(firstActivity.value, secondActivity.value);
+    }
+
+    firstActivity.addEventListener('change', () => {
+      enforceUniqueActivities(firstActivity);
+      renderOrderCards();
+    });
+
+    secondActivity.addEventListener('change', () => {
+      enforceUniqueActivities(secondActivity);
+      renderOrderCards();
+    });
+
+    document.getElementById('generatePlanBtn').addEventListener('click', generatePlan);
+
+    renderOrderCards();
+  </script>
+</body>
+</html>
